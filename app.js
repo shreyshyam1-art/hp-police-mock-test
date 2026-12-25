@@ -140,10 +140,15 @@ function showQuestion() {
   document.getElementById("next-button").onclick = checkAnswer;
 }
 
+
 function checkAnswer() {
   const q = currentQuestions[currentIndex];
 
-  if (selectedAnswer === q.answer) score++;
+  if (selectedAnswer === q.answer) {
+    score += 1;
+  } else {
+    score -= 0.25;
+  }
 
   const box = document.getElementById("question-box");
 
@@ -166,6 +171,7 @@ function checkAnswer() {
     }
   };
 }
+
 
 function showResult() {
   content.innerHTML = `
