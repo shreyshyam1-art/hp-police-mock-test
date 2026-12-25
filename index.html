@@ -5,36 +5,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#123b67">
-  <meta name="description" content="HP Police Constable Mock Test Practice App">
   <title>HP Police Mock Test</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <header>
-    <h1>HP Police Mock Test</h1>
-    <p>Your Personal Exam Preparation App</p>
-  </header>
 
-  <main>
-    <section class="welcome">
-      <h2>Welcome!</h2>
-      <p>Prepare for HP Police Constable Examination.</p>
-    </section>
+<header>
+  <h1>HP POLICE MOCK TEST</h1>
+  <p>Your Personal Exam Preparation Platform</p>
+</header>
 
-    <h2>Choose Your Subject</h2>
-    <div id="subjects" class="subjects"></div>
+<main>
+  <section class="welcome">
+    <h2>Welcome, Aspirant!</h2>
+    <p>Prepare smartly for HP Police Constable Examination.</p>
+  </section>
 
-    <section id="quiz" hidden>
-      <h2 id="quiz-title"></h2>
-      <div id="question-area"></div>
-    </section>
-  </main>
+  <section>
+    <h2>Choose Your Practice Mode</h2>
+    <div class="subjects">
+      <button class="subject-card" onclick="showMockTests()">
+        📝 Full Mock Tests
+        <p>50 Practice Tests</p>
+      </button>
 
-  <footer>
-    <p>Personal HP Police Preparation</p>
-  </footer>
+      <button class="subject-card" onclick="showSubjects()">
+        📚 Subject Practice
+        <p>Practice by Subject</p>
+      </button>
+    </div>
+  </section>
 
-  <script src="app.js"></script>
+  <section id="content">
+    <h2>Start Your Preparation</h2>
+    <p>Select a practice mode above.</p>
+  </section>
+</main>
+
+<footer>
+  <p>HP Police Mock Test | Personal Learning App</p>
+</footer>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+
 </body>
 </html>
