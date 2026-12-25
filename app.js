@@ -176,7 +176,7 @@ function checkAnswer() {
 function showResult() {
   content.innerHTML = `
     <h2>Test Completed!</h2>
-    <h3>Your Score: ${score} / ${currentQuestions.length}</h3>
+   <h3>Your Score: ${score.toFixed(2)} / ${currentQuestions.length}</h3>
     <p>Correct Answers: ${score}</p>
     <p>Incorrect Answers: ${currentQuestions.length - score}</p>
     <button onclick="showMockTests()">Mock Tests</button>
