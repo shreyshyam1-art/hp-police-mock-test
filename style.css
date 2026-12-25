@@ -1,84 +1,16 @@
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f2f5fa;
-  color: #172b45;
-}
-
-header {
-  background: #123b67;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-}
-
-header h1 {
-  margin: 0 0 8px;
-  font-size: 25px;
-}
-
-header p {
-  margin: 0;
-  font-size: 14px;
-}
-
-main {
-  max-width: 650px;
-  margin: auto;
-  padding: 20px 15px;
-}
-
-.welcome {
-  background: white;
-  padding: 20px;
-  border-radius: 14px;
-  margin-bottom: 25px;
-  box-shadow: 0 3px 12px #0000000d;
-}
-
-.welcome h2 {
-  color: #123b67;
-  margin-top: 0;
-}
-
-.subjects {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.subject-card {
-  background: white;
-  border: 1px solid #e1e7ef;
-  border-radius: 12px;
-  padding: 20px 12px;
-  text-align: center;
-  font-size: 16px;
-  font-weight: bold;
-  color: #123b67;
-}
-
-.subject-card:active {
-  background: #e5effb;
-}
-
-button {
-  background: #123b67;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 12px 18px;
-  font-size: 15px;
-}
-
-footer {
-  text-align: center;
-  color: #68788c;
-  padding: 20px;
-  font-size: 13px;
-}
+:root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #3b82f6; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #020617; }
+.container { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+.card { background: var(--card); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+.hidden { display: none; }
+.test-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem; }
+.options { display: grid; gap: 0.6rem; margin: 1rem 0; }
+.option-btn { text-align: left; padding: 0.75rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); cursor: pointer; }
+.option-btn.selected { border-color: var(--accent); background: #172554; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+button { padding: 0.6rem 0.9rem; border-radius: 8px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+button.danger { background: #dc2626; }
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 0.35rem; margin-top: 1rem; }
+.pal-btn { padding: 0.4rem; background: #334155; }
+.pal-btn.attempted { background: #16a34a; }
