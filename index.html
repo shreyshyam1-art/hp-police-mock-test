@@ -1,54 +1,36 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#123b67">
-  <title>HP Police Mock Test</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HP Police Constable Mock Tests (50 Tests)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <header class="topbar">
+    <h1>HP Police Mock Tests</h1>
+    <div id="timer" class="timer">120:00</div>
+  </header>
 
-<header>
-  <h1>HP POLICE MOCK TEST</h1>
-  <p>Your Personal Exam Preparation Platform</p>
-</header>
+  <main class="container">
+    <section id="test-selector" class="card"></section>
+    <section id="exam-view" class="card hidden">
+      <div id="q-meta" class="meta"></div>
+      <h2 id="q-text"></h2>
+      <div id="options" class="options"></div>
+      <div class="controls">
+        <button id="prev-btn" type="button">Previous</button>
+        <button id="skip-btn" type="button">Skip</button>
+        <button id="next-btn" type="button">Next</button>
+        <button id="submit-btn" type="button" class="danger">Submit Test</button>
+      </div>
+      <div id="palette" class="palette"></div>
+    </section>
+    <section id="result-view" class="card hidden"></section>
+  </main>
 
-<main>
-  <section class="welcome">
-    <h2>Welcome, Aspirant!</h2>
-    <p>Prepare smartly for HP Police Constable Examination.</p>
-  </section>
-
-  <section>
-    <h2>Choose Your Practice Mode</h2>
-    <div class="subjects">
-      <button class="subject-card" onclick="showMockTests()">
-        📝 Full Mock Tests
-        <p>50 Practice Tests</p>
-      </button>
-
-      <button class="subject-card" onclick="showSubjects()">
-        📚 Subject Practice
-        <p>Practice by Subject</p>
-      </button>
-    </div>
-  </section>
-
-  <section id="content">
-    <h2>Start Your Preparation</h2>
-    <p>Select a practice mode above.</p>
-  </section>
-</main>
-
-<footer>
-  <p>HP Police Mock Test | Personal Learning App</p>
-</footer>
-
-<script src="questions.js"></script>
-<script src="app.js"></script>
-
+  <script src="./questions.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
