@@ -1,454 +1,224 @@
-const content = document.getElementById("content");
+const TOTAL_TESTS = 50;
+const Q_PER_TEST = 90;
+const DURATION = 120 * 60;
 
 const syllabus = {
-  "English": [
-    "Tenses",
-    "Direct and Indirect Speech",
-    "Change of Voice",
-    "Correction of Sentences",
-    "Articles and Determiners",
-    "Parts of Speech"
-  ],
-  "Hindi": [
-    "स्वर और व्यंजन",
-    "पर्यायवाची शब्द",
-    "विलोमार्थी शब्द",
-    "अनेकार्थी शब्द",
-    "संज्ञा, सर्वनाम, विशेषण और क्रिया",
-    "अव्यय",
-    "मुहावरे और लोकोक्तियाँ"
-  ],
-  "Mathematics": [
-    "Percentage",
-    "Fractions and Decimals",
-    "Mensuration",
-    "Profit and Loss",
-    "Time and Distance",
-    "Triangles",
-    "Statistics",
-    "Probability"
-  ],
-  "Reasoning": [
-    "Visual Memory",
-    "Clocks and Calendars",
-    "Number Series",
-    "Number Ranking",
-    "Arithmetical Reasoning",
-    "Alphabet Series",
-    "Cubes and Dice",
-    "Non-Verbal Series",
-    "Analogies",
-    "Blood Relations"
-  ],
-  "General Awareness": [
-    "International and National Organizations",
-    "Books and Authors",
-    "Science: Inventions and Discoveries",
-    "Countries and Capitals",
-    "Current Affairs",
-    "Important Days",
-    "Abbreviations",
-    "Awards and Honours",
-    "Sports",
-    "Himachal Geography and Culture",
-    "Government Policies and Schemes"
-  ]
+  "English": ["Tenses","Direct and Indirect Speech","Change of Voice","Correction of Sentences","Articles and Determiners","Parts of Speech"],
+  "Hindi": ["स्वर और व्यंजन","पर्यायवाची शब्द","विलोमार्थी शब्द","अनेकार्थी शब्द","संज्ञा, सर्वनाम, विशेषण और क्रिया","अव्यय","मुहावरे और लोकोक्तियाँ"],
+  "Mathematics": ["Percentage","Fractions and Decimals","Mensuration","Profit and Loss","Time and Distance","Triangles","Statistics","Probability"],
+  "Reasoning": ["Visual Memory","Clocks and Calendars","Number Series","Number Ranking","Arithmetical Reasoning","Alphabet Series","Cubes and Dice","Non-Verbal Series","Analogies","Blood Relations"],
+  "General Awareness": ["International and National Organizations","Books and Authors","Science: Inventions and Discoveries","Countries and Capitals","Current Affairs","Important Days","Abbreviations","Awards and Honours","Sports","Himachal Geography and Culture","Government Policies and Schemes"]
 };
 
-const TOTAL_MOCK_TESTS = 50;
-const QUESTIONS_PER_TEST = 90;
-const MOCK_DURATION_SECONDS = 120 * 60;
+const contentEl = document.getElementById("content");
+const timerEl = document.getElementById("timer");
 
-let currentQuestions = [];
-let currentIndex = 0;
-let userAnswers = [];
-let timerInterval = null;
-let timeLeft = MOCK_DURATION_SECONDS;
-let isMockTest = false;
-let quizTitle = "";
-let activeStorageKey = null;
+let activeQs = [];
+let idx = 0;
+let answers = [];
+let timeLeft = DURATION;
+let timerId = null;
+let modeLabel = "";
+let storageKey = null;
 
-function getBank() {
-  return typeof questionBank !== "undefined" && Array.isArray(questionBank)
-    ? questionBank
-    : [];
+function formatTime(sec) {
+  const s = Math.max(0, sec);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function saveProgress() {
-  if (!activeStorageKey) return;
-  localStorage.setItem(
-    activeStorageKey,
-    JSON.stringify({
-      currentIndex,
-      userAnswers,
-      timeLeft
-    })
-  );
+function saveState() {
+  if (!storageKey) return;
+  localStorage.setItem(storageKey, JSON.stringify({ idx, answers, timeLeft }));
 }
 
-function clearProgress() {
-  if (!activeStorageKey) return;
-  localStorage.removeItem(activeStorageKey);
-}
+function showMocks() {
+  clearInterval(timerId);
+  storageKey = null;
+  timerEl.textContent = formatTime(DURATION);
 
-function showMockTests() {
-  clearInterval(timerInterval);
-  activeStorageKey = null;
-  const bank = getBank();
-
-  content.innerHTML = `
-    <h2>Full Mock Tests</h2>
-    <p>${TOTAL_MOCK_TESTS} Mock Tests | 120 Minutes each | +1 / -0.25 marking</p>
-    <p>Loaded questions: ${bank.length} / ${TOTAL_MOCK_TESTS * QUESTIONS_PER_TEST}</p>
-    <div class="subjects" id="test-list"></div>
+  const bank = Array.isArray(questionBank) ? questionBank : [];
+  contentEl.innerHTML = `
+    <h2>50 Mock Tests</h2>
+    <p>Bank loaded: ${bank.length} / ${TOTAL_TESTS * Q_PER_TEST} questions</p>
+    <div class="grid" id="mock-grid"></div>
   `;
+  const grid = document.getElementById("mock-grid");
 
-  const list = document.getElementById("test-list");
-
-  for (let i = 1; i <= TOTAL_MOCK_TESTS; i++) {
-    const start = (i - 1) * QUESTIONS_PER_TEST;
-    const available = Math.min(
-      QUESTIONS_PER_TEST,
-      Math.max(0, bank.length - start)
-    );
-
-    const button = document.createElement("button");
-    button.className = "subject-card";
-    button.textContent = available > 0
-      ? `Mock Test ${i} (${available} questions)`
-      : `Mock Test ${i} (Coming Soon)`;
-
-    button.disabled = available === 0;
-    button.onclick = () => startMockTest(i);
-
-    list.appendChild(button);
+  for (let t = 1; t <= TOTAL_TESTS; t++) {
+    const start = (t - 1) * Q_PER_TEST;
+    const slice = bank.slice(start, start + Q_PER_TEST);
+    const btn = document.createElement("button");
+    btn.textContent = slice.length ? `Mock Test ${t} (${slice.length})` : `Mock Test ${t} (Soon)`;
+    btn.disabled = slice.length === 0;
+    btn.onclick = () => {
+      activeQs = slice;
+      modeLabel = `Mock Test ${t}`;
+      storageKey = `hp_mock_${t}`;
+      startSession(true);
+    };
+    grid.appendChild(btn);
   }
 }
 
 function showSubjects() {
-  clearInterval(timerInterval);
-  activeStorageKey = null;
+  clearInterval(timerId);
+  storageKey = null;
+  timerEl.textContent = "Practice";
 
-  content.innerHTML = `
-    <h2>Subject Practice</h2>
-    <div class="subjects" id="subject-list"></div>
-  `;
-
-  const list = document.getElementById("subject-list");
-
-  Object.keys(syllabus).forEach(subject => {
-    const button = document.createElement("button");
-    button.className = "subject-card";
-    button.textContent = subject;
-    button.onclick = () => showTopics(subject);
-    list.appendChild(button);
+  contentEl.innerHTML = `<h2>Subject Practice</h2><div class="grid" id="subj-grid"></div>`;
+  const grid = document.getElementById("subj-grid");
+  Object.keys(syllabus).forEach((subj) => {
+    const btn = document.createElement("button");
+    btn.textContent = subj;
+    btn.onclick = () => showTopics(subj);
+    grid.appendChild(btn);
   });
 }
 
-function showTopics(subject) {
-  clearInterval(timerInterval);
-  activeStorageKey = null;
-
-  content.innerHTML = `
-    <h2>${subject}</h2>
-    <div class="subjects" id="topic-list"></div>
-  `;
-
-  const list = document.getElementById("topic-list");
-
-  syllabus[subject].forEach(topic => {
-    const button = document.createElement("button");
-    button.className = "subject-card";
-    button.textContent = topic;
-    button.onclick = () => startPractice(subject, topic);
-    list.appendChild(button);
+function showTopics(subj) {
+  contentEl.innerHTML = `<h2>${subj}</h2><div class="grid" id="topic-grid"></div>`;
+  const grid = document.getElementById("topic-grid");
+  syllabus[subj].forEach((topic) => {
+    const btn = document.createElement("button");
+    btn.textContent = topic;
+    btn.onclick = () => {
+      activeQs = (questionBank || []).filter((q) => q.subject === subj && q.topic === topic);
+      if (!activeQs.length) {
+        alert("No questions for this topic yet.");
+        return;
+      }
+      modeLabel = topic;
+      storageKey = null;
+      startSession(false);
+    };
+    grid.appendChild(btn);
   });
 }
 
-function startMockTest(testNumber) {
-  const bank = getBank();
-  const start = (testNumber - 1) * QUESTIONS_PER_TEST;
-  currentQuestions = bank.slice(start, start + QUESTIONS_PER_TEST);
+function startSession(isMock) {
+  clearInterval(timerId);
+  idx = 0;
+  answers = new Array(activeQs.length).fill(null);
+  timeLeft = DURATION;
 
-  if (currentQuestions.length === 0) {
-    alert("Questions for this test are being prepared.");
-    return;
-  }
-
-  activeStorageKey = `hp_police_mock_${testNumber}`;
-  startQuiz(`Mock Test ${testNumber}`, true);
-}
-
-function startPractice(subject, topic) {
-  const bank = getBank();
-  currentQuestions = bank.filter(
-    q => q.subject === subject && q.topic === topic
-  );
-
-  if (currentQuestions.length === 0) {
-    content.innerHTML = `
-      <h2>${topic}</h2>
-      <p>Questions for this topic are being prepared.</p>
-      <button onclick="showTopics('${subject}')">Back</button>
-    `;
-    return;
-  }
-
-  activeStorageKey = null;
-  startQuiz(topic, false);
-}
-
-function startQuiz(title, mock) {
-  clearInterval(timerInterval);
-
-  currentIndex = 0;
-  userAnswers = new Array(currentQuestions.length).fill(null);
-  timeLeft = MOCK_DURATION_SECONDS;
-  isMockTest = mock;
-  quizTitle = title;
-
-  if (activeStorageKey) {
+  if (storageKey) {
     try {
-      const saved = JSON.parse(localStorage.getItem(activeStorageKey) || "null");
-      if (saved && Array.isArray(saved.userAnswers) && saved.userAnswers.length === currentQuestions.length) {
-        userAnswers = saved.userAnswers;
-        currentIndex = Math.min(Math.max(0, saved.currentIndex || 0), currentQuestions.length - 1);
-        if (typeof saved.timeLeft === "number" && saved.timeLeft > 0) {
-          timeLeft = saved.timeLeft;
-        }
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && Array.isArray(saved.answers) && saved.answers.length === activeQs.length) {
+        answers = saved.answers;
+        idx = Math.min(Math.max(0, saved.idx || 0), activeQs.length - 1);
+        if (typeof saved.timeLeft === "number" && saved.timeLeft > 0) timeLeft = saved.timeLeft;
       }
-    } catch (_) {
-      // Ignore malformed localStorage entries
-    }
+    } catch (_) {}
   }
 
-  content.innerHTML = `
-    <h2>${title}</h2>
-    <p id="timer"></p>
-    <div id="question-box"></div>
-  `;
-
-  if (isMockTest) {
-    updateTimer();
-
-    timerInterval = setInterval(() => {
+  timerEl.textContent = isMock ? formatTime(timeLeft) : "Practice";
+  if (isMock) {
+    timerId = setInterval(() => {
       timeLeft--;
-      updateTimer();
-      saveProgress();
-
-      if (timeLeft <= 0) {
-        showResult();
-      }
+      timerEl.textContent = formatTime(timeLeft);
+      saveState();
+      if (timeLeft <= 0) submitTest(true);
     }, 1000);
-  } else {
-    document.getElementById("timer").textContent = "Subject Practice";
   }
-
-  showQuestion();
+  renderQuestion();
 }
 
-function updateTimer() {
-  const timer = document.getElementById("timer");
-  if (!timer) return;
+function renderQuestion() {
+  const q = activeQs[idx];
+  const doneCount = answers.filter((a) => a !== null).length;
 
-  const safeTime = Math.max(0, timeLeft);
-  const minutes = Math.floor(safeTime / 60);
-  const seconds = safeTime % 60;
-
-  timer.textContent = `Time Left: ${minutes}:${String(seconds).padStart(2, "0")}`;
-}
-
-function showQuestion() {
-  if (currentIndex >= currentQuestions.length) {
-    currentIndex = currentQuestions.length - 1;
-  }
-
-  const q = currentQuestions[currentIndex];
-  const savedAnswer = userAnswers[currentIndex];
-  const answeredCount = userAnswers.filter(a => a !== null).length;
-  const unansweredCount = userAnswers.length - answeredCount;
-
-  const box = document.getElementById("question-box");
-
-  box.innerHTML = `
-    <p>Question ${currentIndex + 1} of ${currentQuestions.length} · ${q.subject} (${q.topic})</p>
-    <p>Answered: ${answeredCount} | Unanswered: ${unansweredCount}</p>
-
-    <h3>${q.question}</h3>
-
-    <div id="options"></div>
-
-    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;">
-      <button id="previous-button" ${currentIndex === 0 ? "disabled" : ""}>Previous</button>
-      <button id="skip-button">Skip</button>
-      <button id="next-button" ${currentIndex === currentQuestions.length - 1 ? "disabled" : ""}>Next</button>
+  contentEl.innerHTML = `
+    <h3>${modeLabel} · Q${idx + 1}/${activeQs.length}</h3>
+    <p>${q.subject} — ${q.topic} | Answered: ${doneCount} | Left: ${activeQs.length - doneCount}</p>
+    <h2>${q.question}</h2>
+    <div id="opts"></div>
+    <div class="controls">
+      <button type="button" id="prev" ${idx === 0 ? "disabled" : ""}>Previous</button>
+      <button type="button" id="skip">Skip</button>
+      <button type="button" id="next" ${idx === activeQs.length - 1 ? "disabled" : ""}>Next</button>
+      <button type="button" id="submit" class="danger">Submit Test</button>
     </div>
-
-    <button id="finish-button" style="margin-top:15px;">Submit Test</button>
-
-    <div id="question-palette" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(42px, 1fr)); gap:6px; margin-top:16px;"></div>
+    <div class="palette" id="palette"></div>
   `;
 
-  const options = document.getElementById("options");
-  const labels = ["A", "B", "C", "D"];
-
-  q.options.forEach((option, index) => {
-    const button = document.createElement("button");
-    button.className = "subject-card";
-    button.style.width = "100%";
-    button.style.marginBottom = "8px";
-    button.style.textAlign = "left";
-    button.textContent = `${labels[index] || index + 1}. ${option}`;
-
-    if (savedAnswer === index) {
-      button.style.border = "2px solid #123b67";
-      button.style.background = "#e5effb";
-    }
-
-    button.onclick = () => {
-      userAnswers[currentIndex] = index;
-      saveProgress();
-      showQuestion();
-    };
-
-    options.appendChild(button);
+  const optsEl = document.getElementById("opts");
+  ["A", "B", "C", "D"].forEach((lbl, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `option-btn ${answers[idx] === i ? "selected" : ""}`;
+    b.textContent = `${lbl}. ${q.options[i]}`;
+    b.onclick = () => { answers[idx] = i; saveState(); renderQuestion(); };
+    optsEl.appendChild(b);
   });
 
-  const palette = document.getElementById("question-palette");
-  currentQuestions.forEach((_, idx) => {
-    const palBtn = document.createElement("button");
-    palBtn.type = "button";
-    palBtn.textContent = String(idx + 1);
-    palBtn.style.padding = "6px 0";
-    palBtn.style.borderRadius = "6px";
-    palBtn.style.border = idx === currentIndex ? "2px solid #123b67" : "1px solid #cbd5e1";
-    palBtn.style.background = userAnswers[idx] !== null ? "#dcfce7" : "#f8fafc";
-    palBtn.style.color = "#0f172a";
-    palBtn.onclick = () => {
-      currentIndex = idx;
-      saveProgress();
-      showQuestion();
-    };
-    palette.appendChild(palBtn);
+  const palEl = document.getElementById("palette");
+  activeQs.forEach((_, i) => {
+    const p = document.createElement("button");
+    p.type = "button";
+    p.className = `pal-btn ${answers[i] !== null ? "done" : ""} ${i === idx ? "active" : ""}`;
+    p.textContent = String(i + 1);
+    p.onclick = () => { idx = i; saveState(); renderQuestion(); };
+    palEl.appendChild(p);
   });
 
-  document.getElementById("previous-button").onclick = () => {
-    if (currentIndex > 0) {
-      currentIndex--;
-      saveProgress();
-      showQuestion();
-    }
-  };
-
-  document.getElementById("next-button").onclick = () => {
-    if (currentIndex < currentQuestions.length - 1) {
-      currentIndex++;
-      saveProgress();
-      showQuestion();
-    }
-  };
-
-  document.getElementById("skip-button").onclick = () => {
-    if (currentIndex < currentQuestions.length - 1) {
-      currentIndex++;
-      saveProgress();
-      showQuestion();
-    } else {
-      alert("This is the last question. You can submit the test.");
-    }
-  };
-
-  document.getElementById("finish-button").onclick = () => {
-    const unanswered = userAnswers.filter(a => a === null).length;
-
-    if (confirm(
-      `Are you sure you want to submit?\nUnanswered questions: ${unanswered}`
-    )) {
-      showResult();
-    }
-  };
+  document.getElementById("prev").onclick = () => { if (idx > 0) { idx--; saveState(); renderQuestion(); } };
+  document.getElementById("next").onclick = () => { if (idx < activeQs.length - 1) { idx++; saveState(); renderQuestion(); } };
+  document.getElementById("skip").onclick = () => { idx = (idx + 1) % activeQs.length; saveState(); renderQuestion(); };
+  document.getElementById("submit").onclick = () => submitTest(false);
 }
 
-function showResult() {
-  clearInterval(timerInterval);
-  clearProgress();
+function submitTest(auto) {
+  if (!auto && !confirm(`Submit ${modeLabel}? Unanswered: ${answers.filter((a) => a === null).length}`)) return;
+  clearInterval(timerId);
+  if (storageKey) localStorage.removeItem(storageKey);
 
-  let score = 0;
-  let correctCount = 0;
-  let wrongCount = 0;
-
-  currentQuestions.forEach((q, index) => {
-    const answer = userAnswers[index];
-    if (answer === null) return;
-
-    if (answer === q.answer) {
-      score += 1;
-      correctCount++;
-    } else {
-      score -= 0.25;
-      wrongCount++;
-    }
+  let score = 0, correct = 0, wrong = 0;
+  activeQs.forEach((q, i) => {
+    if (answers[i] === null) return;
+    if (answers[i] === q.answer) { score += 1; correct++; }
+    else { score -= 0.25; wrong++; }
   });
 
-  const unanswered = currentQuestions.length - correctCount - wrongCount;
-  const percentage = ((score / currentQuestions.length) * 100).toFixed(2);
+  const unattempted = activeQs.length - correct - wrong;
+  const pct = ((score / activeQs.length) * 100).toFixed(2);
 
-  content.innerHTML = `
-    <h2>${quizTitle} Completed!</h2>
-    <h3>Your Score: ${score.toFixed(2)} / ${currentQuestions.length} (${percentage}%)</h3>
-    <p>Total Questions: ${currentQuestions.length}</p>
-    <p>Correct Answers: ${correctCount}</p>
-    <p>Wrong Answers: ${wrongCount}</p>
-    <p>Unattempted: ${unanswered}</p>
-    <button onclick="showMockTests()">Mock Tests</button>
-    <button onclick="showSubjects()">Subjects</button>
-    <button onclick="reviewAnswers()">Review Answers</button>
+  contentEl.innerHTML = `
+    <h2>${modeLabel} Results</h2>
+    <p><strong>Score:</strong> ${score.toFixed(2)} / ${activeQs.length} (${pct}%)</p>
+    <p>Correct: ${correct} | Wrong: ${wrong} | Unattempted: ${unattempted}</p>
+    <div class="controls">
+      <button type="button" class="primary" id="rev-btn">Review Answers</button>
+      <button type="button" onclick="showMocks()">All Mock Tests</button>
+    </div>
   `;
+  document.getElementById("rev-btn").onclick = renderReview;
 }
 
-function reviewAnswers() {
-  content.innerHTML = `
-    <h2>Answer Review — ${quizTitle}</h2>
-    <div id="review-list"></div>
-    <button onclick="showMockTests()">Mock Tests</button>
-    <button onclick="showSubjects()">Subjects</button>
-  `;
+function renderReview() {
+  contentEl.innerHTML = `<h2>Review — ${modeLabel}</h2><div id="rev-list"></div><button type="button" onclick="showMocks()">Back to Tests</button>`;
+  const list = document.getElementById("rev-list");
 
-  const list = document.getElementById("review-list");
-
-  currentQuestions.forEach((q, index) => {
-    const answer = userAnswers[index];
-
-    const item = document.createElement("div");
-    item.style.background = "white";
-    item.style.color = "#0f172a";
-    item.style.padding = "12px";
-    item.style.marginBottom = "10px";
-    item.style.borderRadius = "10px";
-
-    const status = answer === null
-      ? "Unattempted"
-      : answer === q.answer
-        ? "Correct"
-        : "Incorrect";
-
-    item.innerHTML = `
-      <h4>Question ${index + 1} (${q.subject} · ${q.topic}): ${status}</h4>
+  activeQs.forEach((q, i) => {
+    const picked = answers[i];
+    const status = picked === null ? "Unattempted" : picked === q.answer ? "Correct" : "Wrong";
+    const div = document.createElement("div");
+    div.className = "review-item";
+    div.innerHTML = `
+      <strong>Q${i + 1} (${q.subject}): ${status}</strong>
       <p>${q.question}</p>
-      <p>Your answer: ${answer === null ? "Not attempted" : q.options[answer]}</p>
-      <p>Correct answer: ${q.options[q.answer]}</p>
-      <p>${q.explanation}</p>
+      <p>Your: ${picked === null ? "—" : q.options[picked]} | Correct: ${q.options[q.answer]}</p>
+      <small>${q.explanation}</small>
     `;
-
-    list.appendChild(item);
+    list.appendChild(div);
   });
 }
+
+document.getElementById("btn-mocks").onclick = showMocks;
+document.getElementById("btn-subjects").onclick = showSubjects;
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-  });
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
 }
 
-showMockTests();
-
+showMocks();
